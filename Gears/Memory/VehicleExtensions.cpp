@@ -154,16 +154,44 @@ void VehicleExtensions::Init() {
     addr = mem::FindPattern("\x48\x8D\x8F\x00\x00\x00\x00\x4C\x8B\xC3\xF3\x0F\x11\x7C\x24",
                             "xxx????xxxxxxxx");
     nextGearOffset = addr == 0 ? 0 : *(int*)(addr + 3);
-    logger.Write(nextGearOffset == 0 ? WARN : DEBUG, "Next Gear Offset: 0x%X", nextGearOffset);
+    
+    // Fallback for b3717+ if pattern fails
+    if (nextGearOffset == 0 && g_gameVersion >= G_VER_1_0_3717_0) {
+        nextGearOffset = 0x8A0;  // Known stable offset
+        logger.Write(WARN, "Next Gear Offset: 0x%X (using fallback for b3717+)", nextGearOffset);
+    } else {
+        logger.Write(nextGearOffset == 0 ? WARN : DEBUG, "Next Gear Offset: 0x%X", nextGearOffset);
+    }
 
     currentGearOffset = addr == 0 ? 0 : *(int*)(addr + 3) + 2;
-    logger.Write(currentGearOffset == 0 ? WARN : DEBUG, "Current Gear Offset: 0x%X", currentGearOffset);
+    
+    // Fallback for b3717+ if pattern fails
+    if (currentGearOffset == 0 && g_gameVersion >= G_VER_1_0_3717_0) {
+        currentGearOffset = 0x8A2;  // Known stable offset
+        logger.Write(WARN, "Current Gear Offset: 0x%X (using fallback for b3717+)", currentGearOffset);
+    } else {
+        logger.Write(currentGearOffset == 0 ? WARN : DEBUG, "Current Gear Offset: 0x%X", currentGearOffset);
+    }
 
     topGearOffset = addr == 0 ? 0 : *(int*)(addr + 3) + 6;
-    logger.Write(topGearOffset == 0 ? WARN : DEBUG, "Top Gear Offset: 0x%X", topGearOffset);
+    
+    // Fallback for b3717+ if pattern fails
+    if (topGearOffset == 0 && g_gameVersion >= G_VER_1_0_3717_0) {
+        topGearOffset = 0x8A6;  // Known stable offset
+        logger.Write(WARN, "Top Gear Offset: 0x%X (using fallback for b3717+)", topGearOffset);
+    } else {
+        logger.Write(topGearOffset == 0 ? WARN : DEBUG, "Top Gear Offset: 0x%X", topGearOffset);
+    }
 
     gearRatiosOffset = addr == 0 ? 0 : *(int*)(addr + 3) + 8;
-    logger.Write(gearRatiosOffset == 0 ? WARN : DEBUG, "Gear Ratios Offset: 0x%X", gearRatiosOffset);
+    
+    // Fallback for b3717+ if pattern fails
+    if (gearRatiosOffset == 0 && g_gameVersion >= G_VER_1_0_3717_0) {
+        gearRatiosOffset = 0x8A8;  // Known stable offset
+        logger.Write(WARN, "Gear Ratios Offset: 0x%X (using fallback for b3717+)", gearRatiosOffset);
+    } else {
+        logger.Write(gearRatiosOffset == 0 ? WARN : DEBUG, "Gear Ratios Offset: 0x%X", gearRatiosOffset);
+    }
 
     if (g_gameVersion >= G_VER_1_0_1604_0_STEAM) {
         addr = mem::FindPattern("\xF3\x0F\x10\x8F\xA4\x08\x00\x00\xF3\x0F\x5E\xF0\x41\x0F\x2F\xCA", "xxxx????xxx?xxx?");
@@ -183,13 +211,34 @@ void VehicleExtensions::Init() {
     addr = mem::FindPattern("\x76\x03\x0F\x28\xF0\xF3\x44\x0F\x10\x93",
                             "xxxxxxxxxx");
     currentRPMOffset = addr == 0 ? 0 : *(int*)(addr + 10);
-    logger.Write(currentRPMOffset == 0 ? WARN : DEBUG, "RPM Offset: 0x%X", currentRPMOffset);
+    
+    // Fallback for b3717+ if pattern fails
+    if (currentRPMOffset == 0 && g_gameVersion >= G_VER_1_0_3717_0) {
+        currentRPMOffset = 0x8DC;  // Known stable offset
+        logger.Write(WARN, "RPM Offset: 0x%X (using fallback for b3717+)", currentRPMOffset);
+    } else {
+        logger.Write(currentRPMOffset == 0 ? WARN : DEBUG, "RPM Offset: 0x%X", currentRPMOffset);
+    }
 
     clutchOffset = addr == 0 ? 0 : *(int*)(addr + 10) + 0xC;
-    logger.Write(clutchOffset == 0 ? WARN : DEBUG, "Clutch Offset: 0x%X", clutchOffset);
+    
+    // Fallback for b3717+ if pattern fails
+    if (clutchOffset == 0 && g_gameVersion >= G_VER_1_0_3717_0) {
+        clutchOffset = 0x8E8;  // Known stable offset
+        logger.Write(WARN, "Clutch Offset: 0x%X (using fallback for b3717+)", clutchOffset);
+    } else {
+        logger.Write(clutchOffset == 0 ? WARN : DEBUG, "Clutch Offset: 0x%X", clutchOffset);
+    }
 
     throttleOffset = addr == 0 ? 0 : *(int*)(addr + 10) + 0x10;
-    logger.Write(throttleOffset == 0 ? WARN : DEBUG, "Throttle Offset: 0x%X", throttleOffset);
+    
+    // Fallback for b3717+ if pattern fails
+    if (throttleOffset == 0 && g_gameVersion >= G_VER_1_0_3717_0) {
+        throttleOffset = 0x8EC;  // Known stable offset
+        logger.Write(WARN, "Throttle Offset: 0x%X (using fallback for b3717+)", throttleOffset);
+    } else {
+        logger.Write(throttleOffset == 0 ? WARN : DEBUG, "Throttle Offset: 0x%X", throttleOffset);
+    }
 
     if (g_gameVersion >= G_VER_1_0_1604_0_STEAM) {
         addr = mem::FindPattern("\xF3\x0F\x10\x9F\xD4\x08\x00\x00\x0F\x2F\xDF\x73\x0A", "xxxx????xxxxx");
@@ -221,16 +270,44 @@ void VehicleExtensions::Init() {
 
     addr = mem::FindPattern("\x74\x0A\xF3\x0F\x11\xB3\x1C\x09\x00\x00\xEB\x25", "xxxxxx????xx");
     steeringAngleInputOffset = addr == 0 ? 0 : *(int*)(addr + 6);
-    logger.Write(steeringAngleInputOffset == 0 ? WARN : DEBUG, "Steering Input Offset: 0x%X", steeringAngleInputOffset);
+    
+    // Fallback for b3717+ if pattern fails - use known stable offsets
+    if (steeringAngleInputOffset == 0 && g_gameVersion >= G_VER_1_0_3717_0) {
+        steeringAngleInputOffset = 0x91C;  // Known stable offset for steering input
+        logger.Write(WARN, "Steering Input Offset: 0x%X (using fallback for b3717+)", steeringAngleInputOffset);
+    } else {
+        logger.Write(steeringAngleInputOffset == 0 ? WARN : DEBUG, "Steering Input Offset: 0x%X", steeringAngleInputOffset);
+    }
 
     steeringAngleOffset = addr == 0 ? 0 : *(int*)(addr + 6) + 8;
-    logger.Write(steeringAngleOffset == 0 ? WARN : DEBUG, "Steering Angle Offset: 0x%X", steeringAngleOffset);
+    
+    // Fallback for b3717+ if pattern fails
+    if (steeringAngleOffset == 0 && g_gameVersion >= G_VER_1_0_3717_0) {
+        steeringAngleOffset = 0x924;  // Known stable offset for steering angle
+        logger.Write(WARN, "Steering Angle Offset: 0x%X (using fallback for b3717+)", steeringAngleOffset);
+    } else {
+        logger.Write(steeringAngleOffset == 0 ? WARN : DEBUG, "Steering Angle Offset: 0x%X", steeringAngleOffset);
+    }
 
     throttlePOffset = addr == 0 ? 0 : *(int*)(addr + 6) + 0x10;
-    logger.Write(throttlePOffset == 0 ? WARN : DEBUG, "ThrottleP Offset: 0x%X", throttlePOffset);
+    
+    // Fallback for b3717+ if pattern fails
+    if (throttlePOffset == 0 && g_gameVersion >= G_VER_1_0_3717_0) {
+        throttlePOffset = 0x92C;  // Known stable offset for throttle
+        logger.Write(WARN, "ThrottleP Offset: 0x%X (using fallback for b3717+)", throttlePOffset);
+    } else {
+        logger.Write(throttlePOffset == 0 ? WARN : DEBUG, "ThrottleP Offset: 0x%X", throttlePOffset);
+    }
 
     brakePOffset = addr == 0 ? 0 : *(int*)(addr + 6) + 0x14;
-    logger.Write(brakePOffset == 0 ? WARN : DEBUG, "BrakeP Offset: 0x%X", brakePOffset);
+    
+    // Fallback for b3717+ if pattern fails
+    if (brakePOffset == 0 && g_gameVersion >= G_VER_1_0_3717_0) {
+        brakePOffset = 0x930;  // Known stable offset for brake
+        logger.Write(WARN, "BrakeP Offset: 0x%X (using fallback for b3717+)", brakePOffset);
+    } else {
+        logger.Write(brakePOffset == 0 ? WARN : DEBUG, "BrakeP Offset: 0x%X", brakePOffset);
+    }
 
     if (g_gameVersion >= G_VER_1_0_2060_0_STEAM) {
         addr = mem::FindPattern("8A C2 24 01 C0 E0 04 08 81");
@@ -240,7 +317,14 @@ void VehicleExtensions::Init() {
         addr = mem::FindPattern("\x44\x88\xA3\x00\x00\x00\x00\x45\x8A\xF4", "xxx????xxx");
         handbrakeOffset = addr == 0 ? 0 : *(int*)(addr + 3);
     }
-    logger.Write(handbrakeOffset == 0 ? WARN : DEBUG, "Handbrake Offset: 0x%X", handbrakeOffset);
+    
+    // Fallback for b3717+ if pattern fails
+    if (handbrakeOffset == 0 && g_gameVersion >= G_VER_1_0_3717_0) {
+        handbrakeOffset = 0x8AD;  // Known stable offset for handbrake
+        logger.Write(WARN, "Handbrake Offset: 0x%X (using fallback for b3717+)", handbrakeOffset);
+    } else {
+        logger.Write(handbrakeOffset == 0 ? WARN : DEBUG, "Handbrake Offset: 0x%X", handbrakeOffset);
+    }
 
     addr = mem::FindPattern("\x0F\x29\x7C\x24\x30\x0F\x85\xE3\x00\x00\x00\xF3\x0F\x10\xB9\x68\x09\x00\x00", 
                             "xx???xx????xxxx????");
@@ -354,6 +438,10 @@ void VehicleExtensions::Init() {
 }
 
 BYTE *VehicleExtensions::GetAddress(Vehicle handle) {
+    if (!mem::GetAddressOfEntity || handle == 0) {
+        return nullptr;
+    }
+
     return reinterpret_cast<BYTE *>(mem::GetAddressOfEntity(handle));
 }
 

@@ -130,6 +130,16 @@ DirectInputDeviceInfo* WheelDirectInput::GetDeviceInfo(GUID guid) {
 
     if (it != mDirectInputDeviceInstances.end())
         return &it->second;
+
+    // Device list may be stale after reconnects; refresh once and retry.
+    if (isDirectInputInitialized()) {
+        enumerateDevices();
+        it = mDirectInputDeviceInstances.find(guid);
+        if (it != mDirectInputDeviceInstances.end()) {
+            return &it->second;
+        }
+    }
+
     return nullptr;
 }
 
@@ -289,6 +299,9 @@ void WheelDirectInput::Acquire() {
 }
 
 void WheelDirectInput::Update() {
+    // Keep device list in sync with hotplug events.
+    enumerateDevices();
+
     for (auto& [guid, device] : mDirectInputDeviceInstances) {
         if (FAILED(device.Device->Poll())) {
             HRESULT hr = device.Device->Acquire();

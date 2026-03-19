@@ -31,6 +31,7 @@
 #include "Memory/Offsets.hpp"
 #include "Memory/VehicleBone.h"
 #include "Memory/VehicleFlags.h"
+#include "Memory/Versions.h"
 
 #include "Input/CarControls.hpp"
 
@@ -791,8 +792,9 @@ void initWheel() {
 
 void update_steering() {
     bool isCar = g_vehData.mClass == VehicleClass::Car;
+    bool latestUnsupportedBuild = getGameVersion() > G_VER_1_0_3717_0;
     bool useWheel = g_controls.PrevInput == CarControls::Wheel;
-    bool customSteering = g_settings.CustomSteering.Mode > 0 && !useWheel;
+    bool customSteering = g_settings.CustomSteering.Mode > 0 && !useWheel && !latestUnsupportedBuild;
     bool hasControl = PLAYER::IS_PLAYER_CONTROL_ON(g_player) && 
         PED::IS_PED_SITTING_IN_VEHICLE(g_playerPed, g_playerVehicle);
 
@@ -810,7 +812,7 @@ void update_steering() {
             MemoryPatcher::RestoreSteeringAssist();
     }
 
-    if (isCar && (useWheel || customSteering)) {
+    if (!latestUnsupportedBuild && isCar && (useWheel || customSteering)) {
         if (!MemoryPatcher::SteeringControlPatcher.Patched())
             MemoryPatcher::PatchSteeringControl();
     }

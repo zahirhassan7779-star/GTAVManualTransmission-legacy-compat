@@ -129,7 +129,12 @@ static std::vector<std::string> GameVersionString = {
     "VER_1_0_2699_16",          // 79
     "VER_1_0_2802_0",           // 80
 
-    "VER_SIZE",                 // 81
+    "VER_1_0_2944_0",           // 81
+    "VER_1_0_3095_0",           // 82
+    "VER_1_0_3258_0",           // 83
+    "VER_1_0_3717_0",           // 84
+    
+    "VER_SIZE",                 // 85
     "VER_UNK"                   // -1
 };
 
@@ -259,8 +264,13 @@ enum G_GameVersion : int {
     G_VER_1_0_2699_16,          // 79
 
     G_VER_1_0_2802_0,           // 80
-    
-    G_VER_SIZE,                 // 81
+
+    G_VER_1_0_2944_0,           // 81
+    G_VER_1_0_3095_0,           // 82
+    G_VER_1_0_3258_0,           // 83
+    G_VER_1_0_3717_0,           // 84
+
+    G_VER_SIZE,                 // 85
     G_VER_UNK = -1              // -1
 };
 
@@ -309,6 +319,10 @@ static std::vector<std::pair<SVersion, std::vector<int>>> ExeVersionMap = {
     { { 2699, 0 },  { G_VER_1_0_2699_0_STEAM, G_VER_1_0_2699_0_NOSTEAM} },
     { { 2699, 16 }, { G_VER_1_0_2699_16} },
     { { 2802, 0 },  { G_VER_1_0_2802_0} },
+    { { 2944, 0 },  { G_VER_1_0_2944_0} },
+    { { 3095, 0 },  { G_VER_1_0_3095_0} },  // TODO: Add proper version mapping once confirmed
+    { { 3258, 0 },  { G_VER_1_0_3258_0} },
+    { { 3717, 0 },  { G_VER_1_0_3717_0} },
 };
 
 static std::string eGameVersionToString(int version) {

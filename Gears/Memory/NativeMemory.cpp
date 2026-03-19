@@ -29,14 +29,29 @@ extern eGameVersion g_gameVersion;
 
 namespace mem {
 
-    uintptr_t(*GetAddressOfEntity)(int entity) = nullptr;
-    uintptr_t(*GetModelInfo)(unsigned int modelHash, int* index) = nullptr;
+    namespace {
+        uintptr_t GetAddressOfEntityFallback(int entity) {
+            return reinterpret_cast<uintptr_t>(getScriptHandleBaseAddress(entity));
+        }
+
+        uintptr_t GetModelInfoFallback(unsigned int, int*) {
+            return 0;
+        }
+    }
+
+    uintptr_t(*GetAddressOfEntity)(int entity) = GetAddressOfEntityFallback;
+    uintptr_t(*GetModelInfo)(unsigned int modelHash, int* index) = GetModelInfoFallback;
 
     void init() {
         auto addr = FindPattern("\x83\xF9\xFF\x74\x31\x4C\x8B\x0D\x00\x00\x00\x00\x44\x8B\xC1\x49\x8B\x41\x08",
                                                             "xxxxxxxx????xxxxxxx");
-        if (!addr) logger.Write(ERROR, "Couldn't find GetAddressOfEntity");
-        GetAddressOfEntity = reinterpret_cast<uintptr_t(*)(int)>(addr);
+        if (!addr) {
+            logger.Write(static_cast<LogLevel>(2), "Couldn't find GetAddressOfEntity pattern, using SHV fallback");
+            GetAddressOfEntity = GetAddressOfEntityFallback;
+        }
+        else {
+            GetAddressOfEntity = reinterpret_cast<uintptr_t(*)(int)>(addr);
+        }
 
         if (g_gameVersion < 58) {
             addr = FindPattern(
@@ -54,18 +69,24 @@ namespace mem {
                 "xxxxxxxxxxx");
 
             if (!addr) {
-                logger.Write(ERROR, "Couldn't find GetModelInfo");
+                logger.Write(static_cast<LogLevel>(3), "Couldn't find GetModelInfo");
+                GetModelInfo = GetModelInfoFallback;
             }
         }
         else {
             addr = FindPattern("\xEB\x09\x41\x3B\x0A\x74\x54", "xxxxxxx");
             if (!addr) {
-                logger.Write(ERROR, "Couldn't find GetModelInfo (v58+)");
+                logger.Write(static_cast<LogLevel>(3), "Couldn't find GetModelInfo (v58+)");
+                GetModelInfo = GetModelInfoFallback;
             }
-            addr = addr - 0x2C;
+            else {
+                addr = addr - 0x2C;
+            }
         }
 
-        GetModelInfo = reinterpret_cast<uintptr_t(*)(unsigned int modelHash, int* index)>(addr);
+        if (addr) {
+            GetModelInfo = reinterpret_cast<uintptr_t(*)(unsigned int modelHash, int* index)>(addr);
+        }
     }
 
     uintptr_t FindPattern(const char* pattern, const char* mask) {

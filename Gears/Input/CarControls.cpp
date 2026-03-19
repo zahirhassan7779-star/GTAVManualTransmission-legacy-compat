@@ -187,15 +187,20 @@ void CarControls::UpdateValues(InputDevices prevInput, bool skipKeyboardInput) {
 
 // Limitation: Only works for hardcoded input types. Currently throttle.
 CarControls::InputDevices CarControls::GetLastInputDevice(InputDevices previousInput, bool enableWheel) {
+    logger.Write(DEBUG, "[Input] GetLastInputDevice called - prevInput: %d, enableWheel: %d", previousInput, enableWheel);
+
     auto kbThrottleIdx = static_cast<int>(KeyboardControlType::Throttle);
     auto kbBrakeIdx = static_cast<int>(KeyboardControlType::Brake);
+    // Prefer keyboard when keyboard controls are actively used.
     if (IsKeyJustPressed(KBControl[kbThrottleIdx].Control, KeyboardControlType::Throttle) ||
         IsKeyPressed(KBControl[kbThrottleIdx].Control) ||
         IsKeyJustPressed(KBControl[kbBrakeIdx].Control, KeyboardControlType::Brake) ||
-        IsKeyPressed(KBControl[kbBrakeIdx].Control)) {
+        IsKeyPressed(KBControl[kbBrakeIdx].Control) ||
+        IsKeyPressed('A') || IsKeyPressed('D') || IsKeyPressed(VK_LEFT) || IsKeyPressed(VK_RIGHT)) {
         return Keyboard;
     }
 
+    // Check controller input - but don't switch if wheel steering is active
     if (g_settings.Controller.Native.Enable) {
         auto lcThrottleIdx = static_cast<int>(LegacyControlType::Throttle);
         auto lcThrottleBtn = LegacyControls[lcThrottleIdx].Control;
@@ -205,7 +210,10 @@ CarControls::InputDevices CarControls::GetLastInputDevice(InputDevices previousI
             mNativeController.IsButtonPressed(lcThrottleBtn) ||
             mNativeController.IsButtonJustPressed(lcBrakeBtn) ||
             mNativeController.IsButtonPressed(lcBrakeBtn)) {
-            return Controller;
+            // Only switch to controller if wheel is NOT being actively used for steering
+            if (previousInput != Wheel || !enableWheel) {
+                return Controller;
+            }
         }
     } 
     else {
@@ -217,23 +225,46 @@ CarControls::InputDevices CarControls::GetLastInputDevice(InputDevices previousI
             mXInputController.IsButtonPressed(cThrottleBtn) ||
             mXInputController.IsButtonJustPressed(cBrakeBtn) ||
             mXInputController.IsButtonPressed(cBrakeBtn)) {
-            return Controller;
+            // Only switch to controller if wheel is NOT being actively used for steering
+            if (previousInput != Wheel || !enableWheel) {
+                return Controller;
+            }
         }
     }
-    if (enableWheel && mWheelInput.IsConnected(WheelAxes[static_cast<int>(WheelAxisType::Steer)].Guid)) {
-        float throttleVal = getInputValue(WheelAxisType::Throttle, WheelControlType::Throttle, 
+
+    // Wheel detection after keyboard/controller checks, so explicit keyboard/controller use can override.
+    if (enableWheel && WheelAvailable()) {
+        float wheelSteerRaw = getInputValue(WheelAxisType::Steer, WheelControlType::UNKNOWN,
+            static_cast<float>(g_settings.Wheel.Steering.Min), static_cast<float>(g_settings.Wheel.Steering.Max));
+        float wheelSteer = filterDeadzone(wheelSteerRaw, g_settings.Wheel.Steering.DeadZone, g_settings.Wheel.Steering.DeadZoneOffset);
+
+        float throttleVal = getInputValue(WheelAxisType::Throttle, WheelControlType::Throttle,
             static_cast<float>(g_settings.Wheel.Throttle.Min), static_cast<float>(g_settings.Wheel.Throttle.Max));
-        float brakeVal = getInputValue(WheelAxisType::Brake, WheelControlType::Brake, 
+        float brakeVal = getInputValue(WheelAxisType::Brake, WheelControlType::Brake,
             static_cast<float>(g_settings.Wheel.Brake.Min), static_cast<float>(g_settings.Wheel.Brake.Max));
-        float clutchVal = getInputValue(WheelAxisType::Clutch, WheelControlType::Clutch, 
+        float clutchVal = getInputValue(WheelAxisType::Clutch, WheelControlType::Clutch,
             static_cast<float>(g_settings.Wheel.Clutch.Min), static_cast<float>(g_settings.Wheel.Clutch.Max));
 
-        if (throttleVal > 0.5f ||
-            brakeVal > 0.5f ||
-            clutchVal > 0.5f) {
+        logger.Write(DEBUG, "[Input] Wheel check - steer: %.3f, throttle: %.3f, brake: %.3f, clutch: %.3f",
+            wheelSteer, throttleVal, brakeVal, clutchVal);
+
+        if (abs(wheelSteer - 0.5f) > 0.01f ||
+            throttleVal > 0.05f ||
+            brakeVal > 0.05f ||
+            clutchVal > 0.05f ||
+            previousInput == Wheel) {
             return Wheel;
         }
     }
+    else {
+        if (!enableWheel) {
+            logger.Write(DEBUG, "[Input] Wheel DISABLED in settings!");
+        }
+        else {
+            logger.Write(DEBUG, "[Input] Wheel NOT CONNECTED!");
+        }
+    }
+    
     return previousInput;
 }
 
@@ -384,7 +415,7 @@ bool CarControls::ButtonIn(WheelControlType control) {
 }
 
 void CarControls::CheckCustomButtons() {
-    if (!mWheelInput.IsConnected(WheelAxes[static_cast<int>(WheelAxisType::Steer)].Guid)) {
+    if (!WheelAvailable()) {
         return;
     }
 
@@ -504,8 +535,30 @@ float CarControls::GetAxisSpeed(WheelAxisType axis) {
 }
 
 bool CarControls::WheelAvailable() {
-    auto ctrl = WheelAxes[static_cast<int>(WheelAxisType::Steer)];
-    return mWheelInput.IsConnected(ctrl.Guid);
+    auto isConnected = [this](const GUID& guid) {
+        return guid != GUID_NULL && mWheelInput.IsConnected(guid);
+    };
+
+    for (int axis = 0; axis < static_cast<int>(WheelAxisType::SIZEOF_WheelAxisType); ++axis) {
+        if (isConnected(WheelAxes[axis].Guid)) {
+            return true;
+        }
+    }
+
+    for (int button = 0; button < static_cast<int>(WheelControlType::SIZEOF_WheelControlType); ++button) {
+        if (isConnected(WheelButton[button].Guid)) {
+            return true;
+        }
+    }
+
+    // Fallback: if DirectInput currently sees any game controller device,
+    // treat wheel input as available to avoid false "disconnected" state
+    // when configured GUIDs changed across reconnects.
+    if (!mWheelInput.GetDevices().empty()) {
+        return true;
+    }
+
+    return false;
 }
 
 WheelDirectInput& CarControls::GetWheel() {

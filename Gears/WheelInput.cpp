@@ -15,6 +15,7 @@
 #include "Memory/VehicleExtensions.hpp"
 #include "Memory/Offsets.hpp"
 #include "Memory/VehicleBone.h"
+#include "Memory/Versions.h"
 
 #include <inc/enums.h>
 #include <inc/natives.h>
@@ -546,6 +547,15 @@ void WheelInput::DoSteering() {
     float effSteer = steerMult * steerValGamma;
 
     bool altInputs = hasAltInputs(g_playerVehicle);
+    bool latestUnsupportedBuild = getGameVersion() > G_VER_1_0_3717_0;
+
+    if (latestUnsupportedBuild && g_vehData.mClass == VehicleClass::Car) {
+        SetControlADZAlt(ControlVehicleMoveLeftRight,
+            std::clamp(effSteer, -1.0f, 1.0f),
+            g_settings.Wheel.Steering.AntiDeadZone,
+            false);
+        return;
+    }
 
     if (g_vehData.mClass == VehicleClass::Car) {
         VExt::SetSteeringInputAngle(g_playerVehicle, -std::clamp(effSteer, -1.0f, 1.0f));
