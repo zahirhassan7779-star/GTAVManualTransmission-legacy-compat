@@ -44,3 +44,14 @@ Build outputs:
 
 - Single-player modding only. Do not use in GTA Online.
 - Always keep a backup of your GTA V folder and settings before testing.
+
+## Known Issues / Troubleshooting
+
+**"Wheel NOT CONNECTED" or Steering Not Working**
+- If your wheel (e.g., Logitech G920) is reporting as disconnected in the `Gears.log` despite the pedals working, try the following:
+  1. Open Windows Game Controllers (`joy.cpl`) and ensure your wheel is recognized.
+  2. If G HUB is problematic, install the older **Logitech Gaming Software (LGS 9.02)**.
+  3. Rebind your wheel in the in-game Manual Transmission menu to refresh its GUID in `settings_wheel.ini`.
+  4. Temporarily disconnect any other DirectInput gamepads/macro pads (like keyboard USB passthroughs) while configuring the wheel.
+  5. Use a direct motherboard USB port, not a hub.
+- The latest fallback logic for newer game builds will try to aggressively re-bind steering axes dynamically when an outdated GUID is found, but the wheel must still be properly exposed to Windows DirectInput.
