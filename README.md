@@ -2,6 +2,11 @@
 
 This unofficial compatibility fork updates the archived Manual Transmission 5.6.1 source for GTA V Legacy on Windows. The original author maintains the current official version through Patreon.
 
+**GTA V Legacy 1.0.3889.0 prerelease**
+
+- [Download the 3889 install ZIP](https://github.com/mbn-code/GTAVManualTransmission-legacy-compat/releases/download/legacy-preview-3889/GTAV-Legacy-3889-Preview.zip)
+- [Report Story Mode results in the pinned test issue](https://github.com/mbn-code/GTAVManualTransmission-legacy-compat/issues/1)
+
 ## Important Attribution
 
 - Original project: `Manual Transmission` for GTA V
