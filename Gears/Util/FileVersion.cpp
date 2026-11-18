@@ -16,12 +16,7 @@ bool operator==(const SVersion& a, const SVersion& b) {
 }
 
 bool operator<=(const SVersion& a, const SVersion& b) {
-    if (a.Minor <= b.Minor && a.Build <= b.Build)
-        return true;
-    if (a.Minor == b.Minor)
-        if (a.Build <= b.Build)
-            return true;
-    return false;
+    return a.Minor < b.Minor || (a.Minor == b.Minor && a.Build <= b.Build);
 }
 
 SVersion getExeVersion(const std::string & exe) {

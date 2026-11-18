@@ -1,4 +1,5 @@
 #include "NativeMemory.hpp"
+#include "Versions.h"
 
 #include "../Util/Logger.hpp"
 #include <Windows.h>
@@ -25,7 +26,7 @@ namespace {
     }
 }
 
-extern eGameVersion g_gameVersion;
+extern int g_gameVersion;
 
 namespace mem {
 
@@ -53,7 +54,7 @@ namespace mem {
             GetAddressOfEntity = reinterpret_cast<uintptr_t(*)(int)>(addr);
         }
 
-        if (g_gameVersion < 58) {
+        if (g_gameVersion < G_VER_1_0_1868_4_EGS) {
             addr = FindPattern(
                 "\x0F\xB7\x05\x00\x00\x00\x00"
                 "\x45\x33\xC9\x4C\x8B\xDA\x66\x85\xC0"

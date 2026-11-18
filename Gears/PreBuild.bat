@@ -1,4 +1,6 @@
-set ProjDir=%1
+@echo off
+setlocal
+set "ProjDir=%~1\"
 copy /b "%ProjDir%main.cpp" +,,
 copy /b/v/y "%ProjDir%GitInfo.h.template" "%ProjDir%GitInfo.h"
 

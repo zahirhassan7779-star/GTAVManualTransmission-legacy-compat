@@ -12,6 +12,7 @@ struct WheelDimensions {
 class VehicleExtensions {
 public:
     static void SetVersion(int version);
+    static bool UsesNativeSteering();
 
     static void Init();
 

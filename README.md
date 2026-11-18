@@ -1,6 +1,6 @@
 # GTAV Manual Transmission (Legacy Compatibility Fork)
 
-This repository is an unofficial compatibility fork of the archived `GTAVManualTransmission` project, updated only to help the older open-source version run in a basic state on newer GTA V Legacy PC builds.
+This unofficial compatibility fork updates the archived Manual Transmission 5.6.1 source for GTA V Legacy on Windows. The original author maintains the current official version through Patreon.
 
 ## Important Attribution
 
@@ -14,7 +14,7 @@ I am **not** the original creator of this mod.
 
 ## Purpose of This Fork
 
-- Preserve and share a minimal "gets it working" patch set for the archived OSS version.
+- Preserve a small compatibility patch set for the archived version.
 - Improve startup stability on newer game builds.
 - Keep keyboard/wheel input paths usable where possible on GTA V Legacy updates.
 
@@ -22,6 +22,8 @@ This is **not** a full replacement for the creator's current maintained builds.
 
 ## Current Scope
 
+- This update targets GTA V Legacy PC build **1.0.3889.0** in Story Mode. Install the matching [Script Hook V and ASI loader](https://www.dev-c.com/gtav/scripthookv/).
+- Recent Legacy builds use the game's native steering controls for wheels. Custom steering corrections and steering-wheel animation may differ from older builds.
 - Best-effort compatibility fixes only.
 - No guarantee of full feature parity with official/patreon releases.
 - Some wheels/devices may still require additional tuning or driver setup.
@@ -30,15 +32,19 @@ This is **not** a full replacement for the creator's current maintained builds.
 
 If the original creator (`ikt`) wants this repository removed or adjusted, please contact me and I will take it down or update it promptly.
 
-## Download / Use
+## Build and install
 
-- Clone this private fork and build from source (Visual Studio 2022).
-- Required dependency: DirectX SDK (June 2010) for XInput 1.3.
+Use Visual Studio 2022 or its Build Tools with the Desktop development with C++ workload. From a Visual Studio Developer Command Prompt, run:
 
-Build outputs:
+```bat
+git clone --recurse-submodules https://github.com/mbn-code/GTAVManualTransmission-legacy-compat.git
+cd GTAVManualTransmission-legacy-compat
+msbuild Gears.sln /m /p:Configuration=Release /p:Platform=x64
+```
 
-- `Gears.asi` (main script, place in GTA V root)
-- `WheelSetup.exe` (wheel input/debug companion)
+Copy `Gears/bin/Gears.asi` and `stage/ManualTransmission` into the GTA V Legacy folder beside `GTA5.exe`. Keep your existing `.ini` files when upgrading. `WheelSetup/bin/WheelSetup.exe` is an optional wheel diagnostics tool.
+
+The Release build uses the SDK files bundled with the repository. At runtime, install the [DirectX End-User Runtimes (June 2010)](https://www.microsoft.com/en-us/download/details.aspx?id=8109) if Windows reports that `XINPUT1_3.dll` is missing.
 
 ## Notes
 
