@@ -142,3 +142,14 @@ MT_API bool MT_LookingRight();
  * \return          True for pressed, false for not.
  */
 MT_API bool MT_LookingBack();
+
+/**
+ * \brief Low range (4L): multiply every gear ratio of the vehicle. ratio <= 1 restores the originals.
+ */
+MT_API void         MT_SetLowRange(int vehicle, float ratio);
+
+/**
+ * \brief Automatic gearbox style, not saved. upshiftAdd: + upshifts earlier, - holds gears longer.
+ * downshiftMult: below 1 kicks down sooner. 0 and 1 are stock.
+ */
+MT_API void         MT_SetShiftStyle(float upshiftAdd, float downshiftMult);

@@ -65,6 +65,9 @@
 namespace fs = std::filesystem;
 using VExt = VehicleExtensions;
 
+extern float g_csUpshiftAdd;
+extern float g_csDownshiftMult;
+
 ReleaseInfo g_releaseInfo;
 std::mutex g_releaseInfoMutex;
 
@@ -1431,7 +1434,7 @@ void functionAShift() {
         float currGearMinSpeed = g_settings().AutoParams.CurrGearMinRPM * g_vehData.mDriveMaxFlatVel / g_vehData.mGearRatios[currGear];
         float engineLoad = g_gearStates.ThrottleHang - map(g_vehData.mRPM, 0.2f, 1.0f, 0.0f, 1.0f);
         g_gearStates.EngineLoad = engineLoad;
-        g_gearStates.UpshiftLoad = g_settings().AutoParams.UpshiftLoad;
+        g_gearStates.UpshiftLoad = g_settings().AutoParams.UpshiftLoad + g_csUpshiftAdd;
 
 
         float rateUp = *reinterpret_cast<float*>(g_vehData.mHandlingPtr + hOffsets.fClutchChangeRateScaleUpShift);
@@ -1443,7 +1446,9 @@ void functionAShift() {
         if (currGear < g_vehData.mGearTop) {
             // Clutch still slipping
             float expectedRPM = g_vehData.mDiffSpeed / (g_vehData.mDriveMaxFlatVel / g_vehData.mGearRatios[currGear]);
-            if (tpPassedUp && engineLoad < g_gearStates.UpshiftLoad && currSpeed > nextGearMinSpeed && !skidding
+            // a held gear must still change at the red line
+            bool redline = g_csUpshiftAdd < 0.0f && g_vehData.mRPM > 0.97f;
+            if (tpPassedUp && (engineLoad < g_gearStates.UpshiftLoad || redline) && currSpeed > nextGearMinSpeed && !skidding
                 && g_vehData.mRPM < expectedRPM + 0.05) {
                 shiftTo(g_vehData.mGearCurr + 1, true);
                 g_gearStates.FakeNeutral = false;
@@ -1458,7 +1463,7 @@ void functionAShift() {
             gearRatioRatio = g_vehData.mGearRatios[currGear - 1] / g_vehData.mGearRatios[currGear];
         }
 
-        g_gearStates.DownshiftLoad = g_settings().AutoParams.DownshiftLoad * gearRatioRatio;
+        g_gearStates.DownshiftLoad = g_settings().AutoParams.DownshiftLoad * gearRatioRatio * g_csDownshiftMult;
 
         // Shift down
         if (currGear > 1) {

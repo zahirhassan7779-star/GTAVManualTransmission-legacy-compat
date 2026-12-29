@@ -6,6 +6,7 @@
 #include "VehicleData.hpp"
 #include "SteeringAnim.h"
 #include "Memory/MemoryPatcher.hpp"
+#include "Memory/VehicleExtensions.hpp"
 #include "Input/CarControls.hpp"
 #include "Util/MathExt.h"
 #include "Util/Strings.hpp"
@@ -125,4 +126,44 @@ bool MT_LookingBack() {
 
         g_controls.ButtonIn(CarControls::WheelControlType::LookLeft) &&
         g_controls.ButtonIn(CarControls::WheelControlType::LookRight);
+}
+
+// set from outside (CarSystem drive modes), never written to the settings files
+float g_csUpshiftAdd = 0.0f;
+float g_csDownshiftMult = 1.0f;
+
+namespace {
+    int lowVehicle = 0;
+    std::vector<float> lowOriginal;   // ratios before low range
+    std::vector<float> lowApplied;    // ratios we wrote
+}
+
+void MT_SetShiftStyle(float upshiftAdd, float downshiftMult) {
+    g_csUpshiftAdd = upshiftAdd;
+    g_csDownshiftMult = downshiftMult;
+}
+
+void MT_SetLowRange(int vehicle, float ratio) {
+    bool want = ratio > 1.0f && ENTITY::DOES_ENTITY_EXIST(vehicle);
+
+    if (lowVehicle != 0 && (!want || vehicle != lowVehicle)) {
+        if (ENTITY::DOES_ENTITY_EXIST(lowVehicle))
+            VehicleExtensions::SetGearRatios(lowVehicle, lowOriginal);
+        lowVehicle = 0;
+        lowOriginal.clear();
+        lowApplied.clear();
+    }
+    if (!want) return;
+
+    auto now = VehicleExtensions::GetGearRatios(vehicle);
+    if (now.empty()) return;
+    // first time, or the game rebuilt the gearbox (upgrade): take these as the originals
+    if (lowVehicle == 0 || now != lowApplied)
+        lowOriginal = lowVehicle != 0 && now == lowOriginal ? lowOriginal : now;
+
+    auto low = lowOriginal;
+    for (auto& r : low) r *= ratio;
+    VehicleExtensions::SetGearRatios(vehicle, low);
+    lowApplied = low;
+    lowVehicle = vehicle;
 }
